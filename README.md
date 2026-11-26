@@ -12,10 +12,12 @@ A minimal browser extension starter template built with [WXT](https://wxt.dev), 
 ## Project Structure
 
 ```text
-entrypoints/
-  background.ts        # Service worker (event-driven background script)
-  content.ts           # Content script injected into matching web pages
-  popup/               # Extension popup UI (React + Tailwind)
+src/
+  assets/              # Static assets (images, SVGs)
+  entrypoints/
+    background.ts      # Service worker (event-driven background script)
+    content.ts         # Content script injected into matching web pages
+    popup/             # Extension popup UI (React + Tailwind)
 public/
   icon/                # Extension icons
 wxt.config.ts          # WXT & Vite configuration
