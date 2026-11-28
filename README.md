@@ -1,11 +1,12 @@
 # WXT + React + Tailwind Starter
 
-A minimal browser extension starter template built with [WXT](https://wxt.dev), React, TypeScript, and Tailwind CSS v4.
+A minimal browser extension starter template built with [WXT](https://wxt.dev), React, TypeScript, Tailwind CSS v4, and Zustand.
 
 ## Stack
 
 - **Framework:** WXT (Manifest V3)
 - **UI:** React 19, Tailwind CSS v4 (with automatic light/dark theme support)
+- **State:** Zustand (persisted to `browser.storage.local`)
 - **Language:** TypeScript
 - **Linting & Formatting:** ESLint, Prettier, `prettier-plugin-tailwindcss`
 
@@ -14,13 +15,16 @@ A minimal browser extension starter template built with [WXT](https://wxt.dev), 
 ```text
 src/
   assets/              # Static assets (images, SVGs)
+  components/          # UI components (Counter, Footer, ui/button)
   entrypoints/
     background.ts      # Service worker (event-driven background script)
     content.ts         # Content script injected into matching web pages
     popup/             # Extension popup UI (React + Tailwind)
+  lib/                 # Shared utilities (cn)
+  stores/              # Zustand stores (useCounter persisted via browser.storage.local)
 public/
   icon/                # Extension icons
-wxt.config.ts          # WXT & Vite configuration
+wxt.config.ts          # WXT, Vite, and manifest permissions configuration
 ```
 
 ## Getting Started
@@ -41,13 +45,13 @@ wxt.config.ts          # WXT & Vite configuration
 
 ## Scripts
 
-| Command                | Description                                          |
-| ---------------------- | ---------------------------------------------------- |
-| `bun dev`              | Start WXT dev server                                 |
-| `bun run build`        | Build production extension bundle                    |
-| `bun run zip`          | Package extension into a `.zip` for store submission |
-| `bun run compile`      | Run TypeScript type checking (`tsc --noEmit`)        |
-| `bun run lint`         | Run ESLint                                           |
-| `bun run lint:fix`     | Run ESLint with auto-fix                             |
-| `bun run format`       | Format `.ts` and `.tsx` files with Prettier          |
-| `bun run format:check` | Check formatting without modifying files             |
+| Command | Description |
+| --- | --- |
+| `bun dev` | Start WXT dev server |
+| `bun run build` | Build production extension bundle |
+| `bun run zip` | Package extension into a `.zip` for store submission |
+| `bun run compile` | Run TypeScript type checking (`tsc --noEmit`) |
+| `bun run lint` | Run ESLint |
+| `bun run lint:fix` | Run ESLint with auto-fix |
+| `bun run format` | Format `.ts` and `.tsx` files with Prettier |
+| `bun run format:check` | Check formatting without modifying files |

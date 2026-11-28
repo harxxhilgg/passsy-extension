@@ -7,6 +7,8 @@ import "./style.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <App />
+    <div className="dark text-primary">
+      <App />
+    </div>
   </React.StrictMode>,
 );
