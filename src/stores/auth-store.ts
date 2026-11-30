@@ -1,6 +1,14 @@
 import axios from "axios";
 import { create } from "zustand";
 import { PASSSY_URL } from "@/lib/config";
+import {
+  getSessionCache,
+  removeSessionCache,
+  setSessionCache,
+} from "@/lib/session-cache";
+
+export const AUTH_CACHE_KEY = "passsy_auth";
+export const VAULT_CACHE_KEY = "passsy_vault";
 
 export type SessionUser = {
   id: string;
@@ -9,11 +17,16 @@ export type SessionUser = {
   avatarUrl: string | null;
 };
 
+type CachedAuth = {
+  loggedIn: boolean;
+  user: SessionUser;
+};
+
 type AuthState = {
   loggedIn: boolean;
   loading: boolean;
   user: SessionUser | null;
-  fetchSession: () => Promise<void>;
+  fetchSession: (force?: boolean) => Promise<void>;
 };
 
 export const useAuthStore = create<AuthState>((set) => ({
@@ -21,8 +34,16 @@ export const useAuthStore = create<AuthState>((set) => ({
   loading: true,
   user: null,
 
-  fetchSession: async () => {
-    set({ loading: true });
+  fetchSession: async (force = false) => {
+    const cached = await getSessionCache<CachedAuth>(AUTH_CACHE_KEY);
+    if (cached?.data.loggedIn && cached.data.user) {
+      set({ loggedIn: true, user: cached.data.user, loading: false });
+      if (!force && cached.isFresh) {
+        return;
+      }
+    } else {
+      set({ loading: true });
+    }
 
     try {
       const { data } = await axios.get<{
@@ -32,12 +53,21 @@ export const useAuthStore = create<AuthState>((set) => ({
         withCredentials: true,
       });
 
-      set({
-        loggedIn: Boolean(data.loggedIn),
-        user: data.user ?? null,
-      });
+      if (data.loggedIn && data.user) {
+        set({ loggedIn: true, user: data.user });
+        await setSessionCache<CachedAuth>(AUTH_CACHE_KEY, {
+          loggedIn: true,
+          user: data.user,
+        });
+      } else {
+        set({ loggedIn: false, user: null });
+        await removeSessionCache(AUTH_CACHE_KEY);
+        await removeSessionCache(VAULT_CACHE_KEY);
+      }
     } catch {
-      set({ loggedIn: false, user: null });
+      if (!cached?.data.loggedIn) {
+        set({ loggedIn: false, user: null });
+      }
     } finally {
       set({ loading: false });
     }

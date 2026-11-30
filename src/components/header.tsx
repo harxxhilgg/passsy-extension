@@ -1,4 +1,5 @@
-import { Sparkles } from "lucide-react";
+import { useState } from "react";
+import { RefreshCw, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -15,18 +16,35 @@ import {
 } from "@/components/ui/tooltip";
 import { generateQuickPassword } from "@/lib/password";
 import { useAuthStore } from "@/stores/auth-store";
+import { useVaultStore } from "@/stores/vault-store";
 
 export function Header() {
-  const { loggedIn, loading, user } = useAuthStore();
+  const { loggedIn, loading, user, fetchSession } = useAuthStore();
+  const fetchRecords = useVaultStore((s) => s.fetchRecords);
+  const [refreshing, setRefreshing] = useState(false);
+
   const hasUserSlot = loading || (loggedIn && Boolean(user));
 
   const handleGeneratePassword = async () => {
     const password = generateQuickPassword(8);
     try {
       await navigator.clipboard.writeText(password);
-      toast.success("Password generated and copied to clipboard!");
+      toast.success("Password generated and copied");
     } catch {
       toast.error("Failed to copy password");
+    }
+  };
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    try {
+      await fetchSession(true);
+      if (useAuthStore.getState().loggedIn) {
+        await fetchRecords(true);
+      }
+      toast.success("Vault refreshed");
+    } finally {
+      setRefreshing(false);
     }
   };
 
@@ -37,6 +55,29 @@ export function Header() {
       <h1 className="text-muted-foreground text-lg italic">Passsy</h1>
 
       <div className="flex items-center gap-1">
+        {loggedIn && !loading && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                onClick={handleRefresh}
+                disabled={refreshing}
+                aria-label="Refresh vault"
+                className="text-muted-foreground hover:text-foreground rounded-full"
+              >
+                <RefreshCw
+                  className={`size-3.5 ${refreshing ? "animate-spin" : ""}`}
+                />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">
+              <p>Refresh vault</p>
+            </TooltipContent>
+          </Tooltip>
+        )}
+
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
