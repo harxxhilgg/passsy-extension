@@ -12,7 +12,9 @@ export function Footer() {
     <div className="text-muted-foreground flex items-center justify-between pr-1 pb-1 pl-3">
       <div className="flex flex-row items-center gap-1.5 text-xs">
         <CopyrightIcon className="size-3" />
-        <span className="font-medium text-zinc-600 dark:text-zinc-400">Passsy</span>
+        <span className="font-medium text-zinc-600 dark:text-zinc-400">
+          Passsy
+        </span>
         <span className="text-zinc-400 dark:text-zinc-600">&middot;</span>
         <span>2026</span>
       </div>
