@@ -1,5 +1,6 @@
 import axios from "axios";
 import { create } from "zustand";
+import { PASSSY_URL } from "@/lib/config";
 
 export type SessionUser = {
   id: string;
@@ -27,7 +28,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       const { data } = await axios.get<{
         loggedIn: boolean;
         user: SessionUser | null;
-      }>("http://localhost:3001/api/ext/session", {
+      }>(`${PASSSY_URL}/api/ext/session`, {
         withCredentials: true,
       });
 

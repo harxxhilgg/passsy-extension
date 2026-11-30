@@ -2,9 +2,17 @@ import { Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { generateQuickPassword } from "@/lib/password";
 import { useAuthStore } from "@/stores/auth-store";
 
@@ -24,9 +32,9 @@ export function Header() {
 
   return (
     <div
-      className={`flex items-center justify-between pl-4 pt-1 ${hasUserSlot ? "pr-2" : "pr-3"}`}
+      className={`flex items-center justify-between pt-1 pl-4 ${hasUserSlot ? "pr-2" : "pr-3"}`}
     >
-      <h1 className="text-lg text-muted-foreground italic">Passsy</h1>
+      <h1 className="text-muted-foreground text-lg italic">Passsy</h1>
 
       <div className="flex items-center gap-1">
         <Tooltip>
@@ -37,7 +45,7 @@ export function Header() {
               size="icon-sm"
               onClick={handleGeneratePassword}
               aria-label="Generate 8-character password and copy to clipboard"
-              className="rounded-full text-muted-foreground hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground rounded-full"
             >
               <Sparkles className="size-4" />
             </Button>
@@ -53,9 +61,12 @@ export function Header() {
           loggedIn &&
           user && (
             <HoverCard closeDelay={500}>
-              <HoverCardTrigger className="flex items-center gap-2 cursor-default p-2 hover:bg-zinc-800 duration-500 rounded-full">
+              <HoverCardTrigger className="flex cursor-default items-center gap-2 rounded-full p-2 duration-500 hover:bg-zinc-800">
                 <Avatar className="size-6">
-                  <AvatarImage src={user.avatarUrl ?? undefined} alt={user.name ?? "User"} />
+                  <AvatarImage
+                    src={user.avatarUrl ?? undefined}
+                    alt={user.name ?? "User"}
+                  />
                   <AvatarFallback>
                     {(user.name ?? user.email ?? "U").charAt(0).toUpperCase()}
                   </AvatarFallback>
@@ -67,7 +78,7 @@ export function Header() {
               <HoverCardContent
                 side="bottom"
                 align="end"
-                className="bg-zinc-800 text-zinc-100 w-50 border-none py-3 px-3"
+                className="w-50 border-none bg-zinc-800 px-3 py-3 text-zinc-100"
               >
                 <p className="truncate text-sm font-medium">{user.name}</p>
                 <p className="truncate text-xs text-zinc-400">{user.email}</p>

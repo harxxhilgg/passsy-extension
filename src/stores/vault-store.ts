@@ -1,5 +1,6 @@
 import axios from "axios";
 import { create } from "zustand";
+import { PASSSY_URL } from "@/lib/config";
 import { useAuthStore } from "@/stores/auth-store";
 
 export type VaultRecord = {
@@ -35,8 +36,8 @@ export const useVaultStore = create<VaultState>((set) => ({
     set({ loading: true, error: null });
     try {
       const { data } = await axios.get<{ records: VaultRecord[] }>(
-        "http://localhost:3001/api/ext/passwords",
-        { withCredentials: true }
+        `${PASSSY_URL}/api/ext/passwords`,
+        { withCredentials: true },
       );
       set({ records: data.records ?? [] });
     } catch (err) {

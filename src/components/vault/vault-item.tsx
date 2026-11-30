@@ -2,7 +2,11 @@ import { useState } from "react";
 import { Check, Copy, Eye, EyeOff, KeyRound, Pin, User } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import type { VaultRecord } from "@/stores/vault-store";
 
 type VaultItemProps = {
@@ -11,11 +15,17 @@ type VaultItemProps = {
 
 export function VaultItem({ record }: VaultItemProps) {
   const [revealed, setRevealed] = useState(false);
-  const [copiedField, setCopiedField] = useState<"id" | "password" | null>(null);
+  const [copiedField, setCopiedField] = useState<"id" | "password" | null>(
+    null,
+  );
 
   const identifier = record.username?.trim() || record.email;
 
-  const copyValue = async (value: string, field: "id" | "password", label: string) => {
+  const copyValue = async (
+    value: string,
+    field: "id" | "password",
+    label: string,
+  ) => {
     try {
       await navigator.clipboard.writeText(value);
       setCopiedField(field);
@@ -33,14 +43,17 @@ export function VaultItem({ record }: VaultItemProps) {
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
           {record.isPinned && (
-            <Pin className="size-3 shrink-0 text-amber-500" aria-label="Pinned" />
+            <Pin
+              className="size-3 shrink-0 text-amber-500"
+              aria-label="Pinned"
+            />
           )}
           <p className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">
             {record.site}
           </p>
         </div>
 
-        <p className="truncate text-xs text-muted-foreground">
+        <p className="text-muted-foreground truncate text-xs">
           {revealed ? (
             <span className="font-mono text-zinc-700 dark:text-zinc-300">
               {record.password}
@@ -61,7 +74,11 @@ export function VaultItem({ record }: VaultItemProps) {
               onClick={() => setRevealed((prev) => !prev)}
               aria-label={revealed ? "Hide password" : "Show password"}
             >
-              {revealed ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+              {revealed ? (
+                <EyeOff className="size-3.5" />
+              ) : (
+                <Eye className="size-3.5" />
+              )}
             </Button>
           </TooltipTrigger>
           <TooltipContent side="top">
@@ -75,7 +92,13 @@ export function VaultItem({ record }: VaultItemProps) {
               type="button"
               variant="ghost"
               size="icon-xs"
-              onClick={() => copyValue(identifier, "id", record.username ? "Username" : "Email")}
+              onClick={() =>
+                copyValue(
+                  identifier,
+                  "id",
+                  record.username ? "Username" : "Email",
+                )
+              }
               aria-label={record.username ? "Copy username" : "Copy email"}
             >
               {copiedField === "id" ? (

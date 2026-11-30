@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { PASSSY_URL } from "@/lib/config";
 import { useAuthStore } from "@/stores/auth-store";
 
 export function SignInPrompt() {
@@ -6,12 +7,12 @@ export function SignInPrompt() {
 
   return (
     <div className="flex flex-col items-center justify-center gap-3 px-6 py-6 text-center">
-      <p className="text-sm text-muted-foreground">
+      <p className="text-muted-foreground text-sm">
         Sign in to Passy to access your vault.
       </p>
       <div className="flex items-center gap-2">
         <Button asChild size="sm">
-          <a href="http://localhost:3001" target="_blank" rel="noreferrer">
+          <a href={PASSSY_URL} target="_blank" rel="noreferrer">
             Sign in
           </a>
         </Button>

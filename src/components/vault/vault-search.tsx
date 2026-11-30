@@ -10,7 +10,7 @@ type VaultSearchProps = {
 export function VaultSearch({ value, onChange }: VaultSearchProps) {
   return (
     <div className="relative">
-      <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+      <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2" />
       <Input
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -25,7 +25,7 @@ export function VaultSearch({ value, onChange }: VaultSearchProps) {
           size="icon-xs"
           onClick={() => onChange("")}
           aria-label="Clear search"
-          className="absolute top-1/2 right-1 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+          className="text-muted-foreground hover:text-foreground absolute top-1/2 right-1 -translate-y-1/2"
         >
           <X className="size-3" />
         </Button>
