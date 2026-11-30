@@ -26,9 +26,9 @@ export default function App() {
         <div className="shrink-0">
           <Footer />
         </div>
-
-        <Toaster position="bottom-center" duration={2000} />
       </div>
+
+      <Toaster position="bottom-center" duration={2000} />
     </TooltipProvider>
   );
 }

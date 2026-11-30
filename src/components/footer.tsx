@@ -9,7 +9,7 @@ import { user } from "./data";
 
 export function Footer() {
   return (
-    <div className="text-muted-foreground flex justify-between pr-1 pl-3">
+    <div className="text-muted-foreground flex items-center justify-between pr-1 pb-1 pl-3">
       <div className="flex flex-row items-center gap-1">
         <CopyrightIcon className="size-3" />
         <span>Passsy 2026-27</span>
@@ -20,7 +20,7 @@ export function Footer() {
           <TooltipTrigger asChild>
             <Button
               variant="ghost"
-              size="icon"
+              size="icon-sm"
               className="hover:bg-transparent!"
               aria-label="Open Passy website"
               onClick={() =>
@@ -30,6 +30,7 @@ export function Footer() {
               <GlobeSimpleIcon className="size-4" weight="regular" />
             </Button>
           </TooltipTrigger>
+
           <TooltipContent side="top">
             <p>{user.site}</p>
           </TooltipContent>
@@ -39,7 +40,7 @@ export function Footer() {
           <TooltipTrigger asChild>
             <Button
               variant="ghost"
-              size="icon-lg"
+              size="icon-sm"
               className="hover:bg-transparent!"
               aria-label="Open GitHub repository"
               onClick={() =>
@@ -49,6 +50,7 @@ export function Footer() {
               <GithubLogoIcon className="size-4" weight="regular" />
             </Button>
           </TooltipTrigger>
+
           <TooltipContent side="top">
             <p>{user.github}</p>
           </TooltipContent>
