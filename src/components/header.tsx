@@ -38,7 +38,7 @@ export function Header() {
   const handleRefresh = async () => {
     setRefreshing(true);
     try {
-      await fetchSession(true);
+      await fetchSession();
       if (useAuthStore.getState().loggedIn) {
         await fetchRecords(true);
       }

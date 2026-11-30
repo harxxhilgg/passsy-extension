@@ -26,7 +26,7 @@ type AuthState = {
   loggedIn: boolean;
   loading: boolean;
   user: SessionUser | null;
-  fetchSession: (force?: boolean) => Promise<void>;
+  fetchSession: () => Promise<void>;
 };
 
 export const useAuthStore = create<AuthState>((set) => ({
@@ -34,13 +34,10 @@ export const useAuthStore = create<AuthState>((set) => ({
   loading: true,
   user: null,
 
-  fetchSession: async (force = false) => {
+  fetchSession: async () => {
     const cached = await getSessionCache<CachedAuth>(AUTH_CACHE_KEY);
     if (cached?.data.loggedIn && cached.data.user) {
       set({ loggedIn: true, user: cached.data.user, loading: false });
-      if (!force && cached.isFresh) {
-        return;
-      }
     } else {
       set({ loading: true });
     }
