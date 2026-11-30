@@ -7,6 +7,10 @@ export default defineConfig({
 
   manifest: {
     permissions: ["storage"],
+    host_permissions: [
+      "http://localhost:3001/*",
+      "https://passsy.vercel.app/*",
+    ],
   },
 
   vite: () => ({

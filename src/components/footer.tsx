@@ -4,6 +4,7 @@ import {
   GlobeSimpleIcon,
 } from "@phosphor-icons/react";
 import { Button } from "./ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import { user } from "./data";
 
 export function Footer() {
@@ -11,33 +12,47 @@ export function Footer() {
     <div className="text-muted-foreground flex justify-between pr-1 pl-3">
       <div className="flex flex-row items-center gap-1">
         <CopyrightIcon className="size-3" />
-        <span>Passy</span>
+        <span>Passsy 2026-27</span>
       </div>
 
       <div className="flex flex-row">
-        <Button
-          variant="ghost"
-          size="icon"
-          className="hover:bg-transparent!"
-          onClick={() =>
-            window.open(`${user.site}`, "_blank", "noopener,noreferrer")
-          }
-          title={user.site}
-        >
-          <GlobeSimpleIcon className="size-4" weight="regular" />
-        </Button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="hover:bg-transparent!"
+              aria-label="Open Passy website"
+              onClick={() =>
+                window.open(`${user.site}`, "_blank", "noopener,noreferrer")
+              }
+            >
+              <GlobeSimpleIcon className="size-4" weight="regular" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="top">
+            <p>{user.site}</p>
+          </TooltipContent>
+        </Tooltip>
 
-        <Button
-          variant="ghost"
-          size="icon-lg"
-          className="hover:bg-transparent!"
-          onClick={() =>
-            window.open(`${user.github}`, "_blank", "noopener,noreferrer")
-          }
-          title={user.github}
-        >
-          <GithubLogoIcon className="size-4" weight="regular" />
-        </Button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon-lg"
+              className="hover:bg-transparent!"
+              aria-label="Open GitHub repository"
+              onClick={() =>
+                window.open(`${user.github}`, "_blank", "noopener,noreferrer")
+              }
+            >
+              <GithubLogoIcon className="size-4" weight="regular" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="top">
+            <p>{user.github}</p>
+          </TooltipContent>
+        </Tooltip>
       </div>
     </div>
   );

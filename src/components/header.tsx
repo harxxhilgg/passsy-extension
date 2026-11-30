@@ -1,0 +1,81 @@
+import { Sparkles } from "lucide-react";
+import { toast } from "sonner";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { generateQuickPassword } from "@/lib/password";
+import { useAuthStore } from "@/stores/auth-store";
+
+export function Header() {
+  const { loggedIn, loading, user } = useAuthStore();
+  const hasUserSlot = loading || (loggedIn && Boolean(user));
+
+  const handleGeneratePassword = async () => {
+    const password = generateQuickPassword(8);
+    try {
+      await navigator.clipboard.writeText(password);
+      toast.success("Password generated and copied to clipboard!");
+    } catch {
+      toast.error("Failed to copy password");
+    }
+  };
+
+  return (
+    <div
+      className={`flex items-center justify-between pl-4 pt-1 ${hasUserSlot ? "pr-2" : "pr-3"}`}
+    >
+      <h1 className="text-lg text-muted-foreground italic">Passsy</h1>
+
+      <div className="flex items-center gap-1">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              onClick={handleGeneratePassword}
+              aria-label="Generate 8-character password and copy to clipboard"
+              className="rounded-full text-muted-foreground hover:text-foreground"
+            >
+              <Sparkles className="size-4" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom">
+            <p>Generate &amp; copy password</p>
+          </TooltipContent>
+        </Tooltip>
+
+        {loading ? (
+          <Skeleton className="h-10 w-[92.09px] rounded-full" />
+        ) : (
+          loggedIn &&
+          user && (
+            <HoverCard closeDelay={500}>
+              <HoverCardTrigger className="flex items-center gap-2 cursor-default p-2 hover:bg-zinc-800 duration-500 rounded-full">
+                <Avatar className="size-6">
+                  <AvatarImage src={user.avatarUrl ?? undefined} alt={user.name ?? "User"} />
+                  <AvatarFallback>
+                    {(user.name ?? user.email ?? "U").charAt(0).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+
+                <span className="text-sm font-medium">{user.name}</span>
+              </HoverCardTrigger>
+
+              <HoverCardContent
+                side="bottom"
+                align="end"
+                className="bg-zinc-800 text-zinc-100 w-50 border-none py-3 px-3"
+              >
+                <p className="truncate text-sm font-medium">{user.name}</p>
+                <p className="truncate text-xs text-zinc-400">{user.email}</p>
+              </HoverCardContent>
+            </HoverCard>
+          )
+        )}
+      </div>
+    </div>
+  );
+}
