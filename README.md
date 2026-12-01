@@ -42,10 +42,12 @@ Passsy Extension connects to your active Passsy web session (`withCredentials: t
 
 ## Getting Started
 
+> Looking to install the extension as a user? Follow the [Installation Guide](INSTALLATION.md).
+
 ### Prerequisites
 
 - [Bun](https://bun.sh) (v1.0+)
-- A Chromium-based browser (Chrome, Brave, Arc, Edge) or Firefox
+- Chrome, Brave (Chromium), or Firefox
 - A running Passsy web app (defaults to `http://localhost:3001`, configurable via `VITE_PASSSY_URL`)
 
 ### Installation
