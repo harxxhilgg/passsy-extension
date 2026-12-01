@@ -6,7 +6,7 @@ export default defineConfig({
   modules: ["@wxt-dev/module-react"],
 
   manifest: {
-    permissions: ["storage"],
+    permissions: ["storage", "activeTab"],
     host_permissions: [
       "http://localhost:3001/*",
       "https://passsy.vercel.app/*",
