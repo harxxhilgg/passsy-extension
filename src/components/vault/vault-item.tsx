@@ -1,5 +1,14 @@
 import { useState } from "react";
-import { Check, Copy, Eye, EyeOff, KeyRound, Pin, User } from "lucide-react";
+import {
+  Check,
+  Copy,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Pin,
+  User,
+  WandSparkles,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -7,19 +16,37 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { autofillActiveTab } from "@/lib/autofill";
 import type { VaultRecord } from "@/stores/vault-store";
 
 type VaultItemProps = {
   record: VaultRecord;
+  canFill?: boolean;
 };
 
-export function VaultItem({ record }: VaultItemProps) {
+export function VaultItem({ record, canFill = false }: VaultItemProps) {
   const [revealed, setRevealed] = useState(false);
+  const [filling, setFilling] = useState(false);
   const [copiedField, setCopiedField] = useState<"id" | "password" | null>(
     null,
   );
 
   const identifier = record.username?.trim() || record.email;
+
+  const handleFill = async () => {
+    if (filling) return;
+    setFilling(true);
+    try {
+      const result = await autofillActiveTab(identifier, record.password);
+      if (result.ok) {
+        toast.success(`Filled login for ${record.site}`);
+      } else {
+        toast.error(result.reason);
+      }
+    } finally {
+      setFilling(false);
+    }
+  };
 
   const copyValue = async (
     value: string,
@@ -65,6 +92,28 @@ export function VaultItem({ record }: VaultItemProps) {
       </div>
 
       <div className="flex shrink-0 items-center gap-0.5">
+        {canFill && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                disabled={filling}
+                onClick={() => void handleFill()}
+                aria-label={`Fill login for ${record.site}`}
+                className="mr-1 h-6 gap-1 border-amber-500/40 bg-amber-500/10 px-2 text-[11px] font-medium text-amber-700 hover:bg-amber-500/20 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-300 dark:hover:bg-amber-400/20"
+              >
+                <WandSparkles className="size-3" />
+                Fill
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="top">
+              <p>Fill login on active tab</p>
+            </TooltipContent>
+          </Tooltip>
+        )}
+
         <Tooltip>
           <TooltipTrigger asChild>
             <Button

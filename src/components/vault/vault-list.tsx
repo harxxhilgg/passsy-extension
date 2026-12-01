@@ -101,7 +101,7 @@ export function VaultList() {
                 For {activeHost}
               </p>
               {matched.map((record) => (
-                <VaultItem key={record.id} record={record} />
+                <VaultItem key={record.id} record={record} canFill />
               ))}
               {others.length > 0 && (
                 <p className="text-muted-foreground mt-1.5 px-0.5 text-[11px] font-medium">
