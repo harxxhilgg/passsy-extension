@@ -1,7 +1,8 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PASSSY_URL } from "@/lib/config";
+import { getActiveTabHost, matchesHost } from "@/lib/tabs";
 import { useVaultStore } from "@/stores/vault-store";
 import { VaultItem } from "./vault-item";
 import { VaultSearch } from "./vault-search";
@@ -9,9 +10,11 @@ import { VaultSearch } from "./vault-search";
 export function VaultList() {
   const { records, loading, error, searchQuery, setSearchQuery, fetchRecords } =
     useVaultStore();
+  const [activeHost, setActiveHost] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchRecords();
+    void fetchRecords();
+    void getActiveTabHost().then(setActiveHost);
   }, [fetchRecords]);
 
   const filtered = useMemo(() => {
@@ -24,6 +27,23 @@ export function VaultList() {
         (r.username?.toLowerCase().includes(q) ?? false),
     );
   }, [records, searchQuery]);
+
+  const { matched, others } = useMemo(() => {
+    if (!activeHost || searchQuery.trim()) {
+      return { matched: [], others: filtered };
+    }
+
+    const siteMatches = [];
+    const rest = [];
+    for (const record of filtered) {
+      if (matchesHost(record.site, activeHost)) {
+        siteMatches.push(record);
+      } else {
+        rest.push(record);
+      }
+    }
+    return { matched: siteMatches, others: rest };
+  }, [filtered, activeHost, searchQuery]);
 
   if (loading) {
     return (
@@ -75,9 +95,28 @@ export function VaultList() {
         </p>
       ) : (
         <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto pr-0.5">
-          {filtered.map((record) => (
-            <VaultItem key={record.id} record={record} />
-          ))}
+          {matched.length > 0 ? (
+            <>
+              <p className="px-0.5 text-[11px] font-medium text-amber-600 dark:text-amber-400">
+                For {activeHost}
+              </p>
+              {matched.map((record) => (
+                <VaultItem key={record.id} record={record} canFill />
+              ))}
+              {others.length > 0 && (
+                <p className="text-muted-foreground mt-1.5 px-0.5 text-[11px] font-medium">
+                  All logins
+                </p>
+              )}
+              {others.map((record) => (
+                <VaultItem key={record.id} record={record} />
+              ))}
+            </>
+          ) : (
+            others.map((record) => (
+              <VaultItem key={record.id} record={record} />
+            ))
+          )}
         </div>
       )}
     </div>

@@ -1,11 +1,11 @@
 {
   "name": "passsy-extension",
-  "version": "0.0.0",
+  "version": "0.9.0",
   "private": true,
-  "description": "manifest.json description",
+  "description": "Fast, secure password manager and one-click autofill for Passsy.",
   "type": "module",
   "scripts": {
-    "dev": "CHROME_PATH='/Applications/Brave Browser.app/Contents/MacOS/Brave Browser' wxt",
+    "dev": "wxt",
     "dev:firefox": "wxt -b firefox",
     "build": "wxt build",
     "build:firefox": "wxt build -b firefox",

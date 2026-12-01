@@ -6,7 +6,11 @@ export default defineConfig({
   modules: ["@wxt-dev/module-react"],
 
   manifest: {
-    permissions: ["storage"],
+    name: "Passsy",
+    version: "0.9.0",
+    description:
+      "Fast, secure password manager and one-click autofill for Passsy.",
+    permissions: ["storage", "activeTab", "scripting"],
     host_permissions: [
       "http://localhost:3001/*",
       "https://passsy.vercel.app/*",
