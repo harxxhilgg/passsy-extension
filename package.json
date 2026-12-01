@@ -1,8 +1,8 @@
 {
   "name": "passsy-extension",
-  "version": "0.2.0",
+  "version": "0.9.0",
   "private": true,
-  "description": "manifest.json description",
+  "description": "Fast, secure password manager and one-click autofill for Passsy.",
   "type": "module",
   "scripts": {
     "dev": "wxt",
