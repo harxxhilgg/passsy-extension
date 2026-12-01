@@ -1,57 +1,95 @@
-# WXT + React + Tailwind Starter
+# Passsy Extension
 
-A minimal browser extension starter template built with [WXT](https://wxt.dev), React, TypeScript, Tailwind CSS v4, and Zustand.
+The official browser extension for [Passsy](https://passsy.vercel.app) — bringing your encrypted vault, host-matched credentials, one-click popup autofill, and inline input-focus autofill directly to your browser.
 
-## Stack
+---
 
-- **Framework:** WXT (Manifest V3)
-- **UI:** React 19, Tailwind CSS v4 (with automatic light/dark theme support)
-- **State:** Zustand (persisted to `browser.storage.local`)
-- **Language:** TypeScript
-- **Linting & Formatting:** ESLint, Prettier, `prettier-plugin-tailwindcss`
+## Overview
 
-## Project Structure
+Passsy Extension connects to your active Passsy web session (`withCredentials: true`) so you don't need to re-enter your master credentials in the extension. Open the popup on any site to see matching logins, generate quick passwords, or use the inline **P** button on login forms to autofill without leaving the page.
 
-```text
-src/
-  assets/              # Static assets (images, SVGs)
-  components/          # UI components (Counter, Footer, ui/button)
-  entrypoints/
-    background.ts      # Service worker (event-driven background script)
-    content.ts         # Content script injected into matching web pages
-    popup/             # Extension popup UI (React + Tailwind)
-  lib/                 # Shared utilities (cn)
-  stores/              # Zustand stores (useCounter persisted via browser.storage.local)
-public/
-  icon/                # Extension icons
-wxt.config.ts          # WXT, Vite, and manifest permissions configuration
-```
+---
+
+## Features
+
+- **Session-Synced Auth**: Reuses your existing Passsy web session cookie with automatic session caching.
+- **Current-Tab Domain Matching**: Automatically floats logins matching the active tab's hostname (including sibling subdomains and short names) under **For `<host>`**.
+- **One-Click Popup Autofill**: Click **Fill** on any host-matched login to populate username/email and password fields using React-safe native setters.
+- **Inline Input-Focus Autofill**: Focus any login input to reveal a Shadow DOM **P** button; click it to open an animated, keyboard-navigable (`↑`/`↓`, `Enter`, `Escape`) credential picker anchored beside or below the field.
+- **Quick Password Generator**: Generate and copy strong passwords directly from the extension header.
+- **Multi-Field Search & Reveal**: Filter vault records by site, email, or username, reveal passwords inline, and copy credentials with one click.
+
+---
+
+## Tech Stack
+
+- **Framework**: [WXT](https://wxt.dev) (Manifest V3)
+- **UI**: React 19, TypeScript, Tailwind CSS v4, Radix UI, Lucide Icons, Sonner
+- **State & Caching**: Zustand + `browser.storage.session`
+- **Networking**: Axios (`withCredentials: true`) & Fetch (background service worker)
+- **Tooling**: Bun, ESLint, Prettier (`prettier-plugin-tailwindcss`)
+
+---
+
+## Security Architecture
+
+- **No Master Password Stored Locally**: Authentication relies on your existing HTTP-only Passsy session cookies; decryption happens server-side.
+- **Short-Lived Session Cache**: Vault and auth state are cached in `browser.storage.session` (cleared when the browser closes or on `401`).
+- **Minimal Permissions**: Uses `storage`, `activeTab`, and `scripting` (on-demand injection for popup autofill), plus host permissions scoped to Passsy's API.
+- **Shadow DOM Isolation**: Inline autofill UI renders inside an isolated Shadow DOM root so host page scripts and styles cannot interfere with Passsy's UI.
+
+---
 
 ## Getting Started
 
-1. Install dependencies:
+### Prerequisites
+
+- [Bun](https://bun.sh) (v1.0+)
+- A Chromium-based browser (Chrome, Brave, Arc, Edge) or Firefox
+- A running Passsy web app (defaults to `http://localhost:3001`, configurable via `VITE_PASSSY_URL`)
+
+### Installation
+
+1. Clone the repository and install dependencies:
 
    ```bash
+   git clone https://github.com/harxxhilgg/passsy-extension.git
+   cd passsy-extension
    bun install
    ```
 
-2. Start the development server:
+2. (Optional) Configure `.env` if pointing to a custom Passsy URL:
+
+   ```env
+   VITE_PASSSY_URL=https://passsy.vercel.app
+   ```
+
+3. Start the development server:
 
    ```bash
    bun dev
    ```
 
-3. Load `.output/chrome-mv3-dev` as an unpacked extension in `chrome://extensions` (with Developer Mode enabled).
+4. Load `.output/chrome-mv3-dev` as an unpacked extension in `chrome://extensions` (or `brave://extensions`) with **Developer mode** enabled.
+
+---
 
 ## Scripts
 
 | Command | Description |
 | --- | --- |
-| `bun dev` | Start WXT dev server |
-| `bun run build` | Build production extension bundle |
-| `bun run zip` | Package extension into a `.zip` for store submission |
+| `bun dev` | Start WXT development server |
+| `bun run build` | Build production Chrome MV3 bundle |
+| `bun run build:firefox` | Build production Firefox bundle |
+| `bun run zip` | Package Chrome extension into a `.zip` |
 | `bun run compile` | Run TypeScript type checking (`tsc --noEmit`) |
 | `bun run lint` | Run ESLint |
 | `bun run lint:fix` | Run ESLint with auto-fix |
 | `bun run format` | Format `.ts` and `.tsx` files with Prettier |
 | `bun run format:check` | Check formatting without modifying files |
+
+---
+
+## License
+
+MIT
