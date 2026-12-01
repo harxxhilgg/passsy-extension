@@ -26,3 +26,6 @@ web-ext.config.ts
 *.njsproj
 *.sln
 *.sw?
+
+PR_DESC.md
+RELEASE.md
