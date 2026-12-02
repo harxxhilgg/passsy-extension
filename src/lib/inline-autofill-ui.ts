@@ -23,6 +23,7 @@ const STYLES = `
     position: fixed;
     min-width: 260px;
     max-width: 340px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: #1f1d1a;
     color: #ede8df;
     border: 1px solid #3d3730;
@@ -337,6 +338,7 @@ const STYLES = `
 export type InlineDropdownCallbacks = {
   onIconClick: () => void;
   onSelect: (match: AutofillMatch) => void;
+  onGenerate: (password: string) => void;
   onOpenPasssy: () => void;
 };
 
@@ -346,6 +348,7 @@ export class InlineAutofillDropdown {
   private dropdown: HTMLDivElement;
   private inlineBtn: HTMLButtonElement;
   private matches: AutofillMatch[] = [];
+  private pendingGeneratedPassword: string | null = null;
   private activeIndex = -1;
   private closeTimer: number | null = null;
   private callbacks: InlineDropdownCallbacks;
@@ -421,6 +424,7 @@ export class InlineAutofillDropdown {
   }
 
   showMatches(anchor: HTMLElement, matches: AutofillMatch[]): void {
+    this.pendingGeneratedPassword = null;
     this.matches = matches;
     this.activeIndex = matches.length > 0 ? 0 : -1;
     this.renderMatches();
@@ -428,10 +432,29 @@ export class InlineAutofillDropdown {
     this.openAnimated();
   }
 
+  showGenerator(anchor: HTMLElement, generatedPassword: string): void {
+    this.matches = [];
+    this.pendingGeneratedPassword = generatedPassword;
+    this.activeIndex = 0;
+    this.renderGenerator(generatedPassword);
+    this.positionUnder(anchor);
+    this.openAnimated();
+  }
+
   showSignedOut(anchor: HTMLElement): void {
+    this.pendingGeneratedPassword = null;
     this.matches = [];
     this.activeIndex = -1;
     this.renderSignedOut();
+    this.positionUnder(anchor);
+    this.openAnimated();
+  }
+
+  showEmpty(anchor: HTMLElement, host: string): void {
+    this.pendingGeneratedPassword = null;
+    this.matches = [];
+    this.activeIndex = -1;
+    this.renderEmpty(host);
     this.positionUnder(anchor);
     this.openAnimated();
   }
@@ -473,6 +496,14 @@ export class InlineAutofillDropdown {
   }
 
   confirmSelection(): boolean {
+    if (this.pendingGeneratedPassword !== null) {
+      const btn = this.dropdown.querySelector<HTMLButtonElement>(".item");
+      const pwd = this.pendingGeneratedPassword;
+      this.triggerWithPress(btn ?? undefined, () =>
+        this.callbacks.onGenerate(pwd),
+      );
+      return true;
+    }
     if (this.activeIndex < 0 || this.activeIndex >= this.matches.length) {
       return false;
     }
@@ -485,6 +516,7 @@ export class InlineAutofillDropdown {
   }
 
   close(): void {
+    this.pendingGeneratedPassword = null;
     if (!this.isOpen()) return;
     if (this.closeTimer !== null) {
       window.clearTimeout(this.closeTimer);
@@ -614,6 +646,80 @@ export class InlineAutofillDropdown {
     listWrap.appendChild(list);
     this.dropdown.append(listWrap, footer);
     requestAnimationFrame(updateScrollShadows);
+  }
+
+  isShowingGenerator(): boolean {
+    return this.isOpen() && this.pendingGeneratedPassword !== null;
+  }
+
+  private renderGenerator(generatedPassword: string): void {
+    this.dropdown.innerHTML = "";
+
+    const caret = document.createElement("div");
+    caret.className = "caret";
+
+    const list = document.createElement("div");
+    list.className = "list";
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "item active";
+    btn.setAttribute("role", "option");
+
+    const avatar = document.createElement("div");
+    avatar.className = "avatar";
+    avatar.textContent = "✦";
+
+    const meta = document.createElement("div");
+    meta.className = "meta";
+
+    const title = document.createElement("div");
+    title.className = "user";
+    title.style.color = "#d97757";
+    title.textContent = "Generate & fill strong password";
+
+    const sub = document.createElement("div");
+    sub.className = "sub";
+    sub.style.fontFamily = "ui-monospace, SFMono-Regular, Menlo, monospace";
+    sub.textContent = generatedPassword;
+
+    meta.append(title, sub);
+    btn.append(avatar, meta);
+
+    btn.addEventListener("click", () => {
+      this.triggerWithPress(btn, () =>
+        this.callbacks.onGenerate(generatedPassword),
+      );
+    });
+
+    list.appendChild(btn);
+    this.dropdown.append(caret, list);
+  }
+
+  private renderEmpty(host: string): void {
+    this.dropdown.innerHTML = "";
+
+    const caret = document.createElement("div");
+    caret.className = "caret";
+
+    const msg = document.createElement("div");
+    msg.style.padding = "12px 14px";
+    msg.style.fontSize = "12.5px";
+    msg.style.color = "#a39c91";
+    msg.style.lineHeight = "1.4";
+    msg.innerHTML = `No passwords saved for <strong style="color: #ede8df; font-weight: 600;"></strong>`;
+    const strong = msg.querySelector("strong");
+    if (strong) strong.textContent = host;
+
+    const footer = document.createElement("button");
+    footer.type = "button";
+    footer.className = "footer";
+    footer.innerHTML = `<span>Manage passwords in Passsy...</span><span>&#8599;</span>`;
+    footer.addEventListener("click", () => {
+      this.triggerWithPress(footer, () => this.callbacks.onOpenPasssy());
+    });
+
+    this.dropdown.append(caret, msg, footer);
   }
 
   private renderSignedOut(): void {
