@@ -4,6 +4,7 @@ import type {
   MatchingLoginsResponse,
 } from "@/entrypoints/background";
 import { InlineAutofillDropdown } from "@/lib/inline-autofill-ui";
+import { generateQuickPassword } from "@/lib/password";
 
 function isFillableInput(el: EventTarget | null): el is HTMLInputElement {
   if (!(el instanceof HTMLInputElement)) return false;
@@ -96,12 +97,75 @@ function fillAroundInput(anchor: HTMLInputElement, match: AutofillMatch): void {
   }
 }
 
+function isAccountCreationPasswordField(input: HTMLInputElement): boolean {
+  const ac = input.autocomplete.toLowerCase();
+  if (ac === "new-password") return true;
+  if (ac === "current-password") return false;
+
+  const formPasswords = input.form?.querySelectorAll('input[type="password"]');
+  if (formPasswords && formPasswords.length > 1) {
+    return true;
+  }
+
+  const fieldHint = [
+    input.name,
+    input.id,
+    input.placeholder,
+    input.getAttribute("aria-label") ?? "",
+  ]
+    .join(" ")
+    .toLowerCase();
+  if (
+    /(new[-_ ]?pass|confirm|repeat|retype|create[-_ ]?pass|choose[-_ ]?pass|set[-_ ]?pass)/.test(
+      fieldHint,
+    )
+  ) {
+    return true;
+  }
+
+  const form = input.form;
+  const submitText = form
+    ? Array.from(
+        form.querySelectorAll<HTMLElement>(
+          'button[type="submit"], input[type="submit"], button:not([type])',
+        ),
+      )
+        .map((el) => el.textContent || (el as HTMLInputElement).value || "")
+        .join(" ")
+    : "";
+
+  const contextHint = [
+    window.location.pathname,
+    form?.getAttribute("action") ?? "",
+    form?.id ?? "",
+    form?.className ?? "",
+    submitText,
+  ]
+    .join(" ")
+    .toLowerCase();
+
+  const isCreateContext =
+    /(sign[-_ ]?up|register|create[-_ ]?account|join|onboard|reset[-_ ]?pass|change[-_ ]?pass|set[-_ ]?pass)/.test(
+      contextHint,
+    );
+  const isLoginContext = /(sign[-_ ]?in|log[-_ ]?in|authenticate)/.test(
+    contextHint,
+  );
+
+  if (isCreateContext && !isLoginContext) {
+    return true;
+  }
+
+  return false;
+}
+
 export default defineContentScript({
   matches: ["http://*/*", "https://*/*"],
   excludeMatches: ["*://*.youtube.com/*"],
   main(ctx) {
     let activeInput: HTMLInputElement | null = null;
     let requestToken = 0;
+    const dismissedGeneratorInputs = new WeakSet<HTMLInputElement>();
 
     const ui = new InlineAutofillDropdown({
       onIconClick: () => {
@@ -117,6 +181,23 @@ export default defineContentScript({
       onSelect: (match) => {
         if (activeInput) {
           fillAroundInput(activeInput, match);
+        }
+      },
+      onGenerate: (password) => {
+        if (!activeInput) return;
+        dismissedGeneratorInputs.add(activeInput);
+        const scope: ParentNode = activeInput.form ?? document;
+        const passwordFields = Array.from(
+          scope.querySelectorAll<HTMLInputElement>('input[type="password"]'),
+        ).filter(isFillableInput);
+
+        if (passwordFields.length > 0) {
+          for (const field of passwordFields) {
+            dismissedGeneratorInputs.add(field);
+            setNativeValue(field, password);
+          }
+        } else if (activeInput.type === "password") {
+          setNativeValue(activeInput, password);
         }
       },
       onOpenPasssy: () => {
@@ -152,7 +233,7 @@ export default defineContentScript({
         if (response.matches.length > 0) {
           ui.showMatches(input, response.matches);
         } else {
-          ui.close();
+          ui.showEmpty(input, host);
         }
       } catch {
         // Extension context invalidated or background unavailable
@@ -172,9 +253,35 @@ export default defineContentScript({
       ui.showIcon(e.target);
     };
 
+    const onInput = (e: Event) => {
+      if (!isFillableInput(e.target) || e.target.type !== "password") {
+        return;
+      }
+      const input = e.target;
+      if (input.value.trim().length === 0) {
+        dismissedGeneratorInputs.delete(input);
+        if (ui.isShowingGenerator()) {
+          ui.close();
+        }
+        return;
+      }
+
+      if (dismissedGeneratorInputs.has(input) || ui.isOpen()) {
+        return;
+      }
+
+      activeInput = input;
+      if (isAccountCreationPasswordField(input)) {
+        ui.showGenerator(input, generateQuickPassword(16));
+      }
+    };
+
     const onPointerDown = (e: PointerEvent) => {
       if (ui.containsTarget(e.target)) return;
       if (e.target === activeInput) return;
+      if (ui.isShowingGenerator() && activeInput) {
+        dismissedGeneratorInputs.add(activeInput);
+      }
       ui.close();
       if (!isFillableInput(e.target) || !isLoginField(e.target)) {
         ui.hideIcon();
@@ -194,6 +301,9 @@ export default defineContentScript({
           e.preventDefault();
         }
       } else if (e.key === "Escape") {
+        if (ui.isShowingGenerator() && activeInput) {
+          dismissedGeneratorInputs.add(activeInput);
+        }
         ui.close();
       }
     };
@@ -207,6 +317,7 @@ export default defineContentScript({
     };
 
     document.addEventListener("focusin", onFocusIn, true);
+    document.addEventListener("input", onInput, true);
     document.addEventListener("pointerdown", onPointerDown, true);
     document.addEventListener("keydown", onKeyDown, true);
     window.addEventListener("scroll", onReposition, true);
@@ -214,6 +325,7 @@ export default defineContentScript({
 
     ctx.onInvalidated(() => {
       document.removeEventListener("focusin", onFocusIn, true);
+      document.removeEventListener("input", onInput, true);
       document.removeEventListener("pointerdown", onPointerDown, true);
       document.removeEventListener("keydown", onKeyDown, true);
       window.removeEventListener("scroll", onReposition, true);
