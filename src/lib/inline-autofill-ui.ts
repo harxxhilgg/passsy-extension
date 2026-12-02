@@ -1,6 +1,22 @@
+import { browser } from "wxt/browser";
 import type { AutofillMatch } from "@/entrypoints/background";
 
 const HOST_ID = "passsy-inline-autofill-host";
+
+function createLogoImg(size: number): HTMLImageElement {
+  const img = document.createElement("img");
+  img.src = browser.runtime.getURL("/icon/32.png");
+  img.alt = "Passsy";
+  img.width = size;
+  img.height = size;
+  img.style.width = `${size}px`;
+  img.style.height = `${size}px`;
+  img.style.objectFit = "contain";
+  img.style.borderRadius = "3px";
+  img.style.pointerEvents = "none";
+  img.style.display = "block";
+  return img;
+}
 
 const STYLES = `
   :host {
@@ -333,6 +349,29 @@ const STYLES = `
   .inline-btn.pressing {
     transform: scale(0.88);
   }
+
+  @keyframes iafShimmer {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+
+  .skeleton-box {
+    width: 100%;
+    height: 46px;
+    border-radius: 8px;
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.04) 25%,
+      rgba(255, 255, 255, 0.09) 50%,
+      rgba(255, 255, 255, 0.04) 75%
+    );
+    background-size: 200% 100%;
+    animation: iafShimmer 1.3s ease-in-out infinite;
+  }
 `;
 
 export type InlineDropdownCallbacks = {
@@ -370,7 +409,7 @@ export class InlineAutofillDropdown {
     this.inlineBtn.type = "button";
     this.inlineBtn.className = "inline-btn";
     this.inlineBtn.title = "Autofill with Passsy";
-    this.inlineBtn.textContent = "P";
+    this.inlineBtn.appendChild(createLogoImg(16));
     this.inlineBtn.addEventListener("pointerdown", (e) => {
       e.preventDefault();
     });
@@ -421,6 +460,27 @@ export class InlineAutofillDropdown {
       target instanceof Node &&
       (this.host === target || this.host.contains(target))
     );
+  }
+
+  showLoading(anchor: HTMLElement): void {
+    this.pendingGeneratedPassword = null;
+    this.matches = [];
+    this.activeIndex = -1;
+    this.dropdown.innerHTML = "";
+
+    const caret = document.createElement("div");
+    caret.className = "caret";
+
+    const list = document.createElement("div");
+    list.className = "list";
+
+    const skel = document.createElement("div");
+    skel.className = "skeleton-box";
+    list.appendChild(skel);
+
+    this.dropdown.append(caret, list);
+    this.positionUnder(anchor);
+    this.openAnimated();
   }
 
   showMatches(anchor: HTMLElement, matches: AutofillMatch[]): void {
@@ -597,7 +657,7 @@ export class InlineAutofillDropdown {
 
       const avatar = document.createElement("div");
       avatar.className = "avatar";
-      avatar.textContent = "P";
+      avatar.appendChild(createLogoImg(16));
 
       const meta = document.createElement("div");
       meta.className = "meta";
