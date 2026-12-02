@@ -1,10 +1,13 @@
 import { browser } from "wxt/browser";
 import type {
   AutofillMatch,
+  CheckSaveResponse,
   MatchingLoginsResponse,
+  PendingSavePrompt,
 } from "@/entrypoints/background";
 import { InlineAutofillDropdown } from "@/lib/inline-autofill-ui";
 import { generateQuickPassword } from "@/lib/password";
+import { SavePromptBanner } from "@/lib/save-prompt-ui";
 
 function isFillableInput(el: EventTarget | null): el is HTMLInputElement {
   if (!(el instanceof HTMLInputElement)) return false;
@@ -205,11 +208,52 @@ export default defineContentScript({
       },
     });
 
+    const saveBanner = new SavePromptBanner({
+      onSave: async (prompt) => {
+        try {
+          return (await browser.runtime.sendMessage({
+            type: "PASSSY_COMMIT_SAVE",
+            prompt,
+          })) as { ok: boolean; error?: string };
+        } catch {
+          return { ok: false, error: "Extension unavailable" };
+        }
+      },
+      onDismiss: () => {
+        void browser.runtime.sendMessage({
+          type: "PASSSY_DISMISS_PENDING_SAVE",
+        });
+      },
+    });
+
+    const checkPendingSaveOnLoad = async () => {
+      const host = window.location.hostname.toLowerCase().replace(/^www\./, "");
+      if (!host) return;
+      try {
+        const pending = (await browser.runtime.sendMessage({
+          type: "PASSSY_GET_PENDING_SAVE",
+          host,
+        })) as PendingSavePrompt | null;
+        if (
+          pending &&
+          (pending.action === "save" || pending.action === "update")
+        ) {
+          saveBanner.show(pending);
+        }
+      } catch {
+        // Ignore background errors
+      }
+    };
+
+    void checkPendingSaveOnLoad();
+
     const openForInput = async (input: HTMLInputElement) => {
       activeInput = input;
       const currentToken = ++requestToken;
       const host = window.location.hostname.toLowerCase().replace(/^www\./, "");
       if (!host) return;
+
+      ui.showLoading(input);
 
       try {
         const response = (await browser.runtime.sendMessage({
@@ -316,8 +360,62 @@ export default defineContentScript({
       }
     };
 
+    const onSubmit = async (e: SubmitEvent) => {
+      const form =
+        e.target instanceof HTMLFormElement
+          ? e.target
+          : (activeInput?.form ?? null);
+      const scope: ParentNode = form ?? document;
+
+      const passwordInput = Array.from(
+        scope.querySelectorAll<HTMLInputElement>('input[type="password"]'),
+      ).find((el) => isFillableInput(el) && el.value.length > 0);
+
+      if (!passwordInput) return;
+
+      const candidates = Array.from(
+        scope.querySelectorAll<HTMLInputElement>(
+          'input[type="email"], input[type="text"], input:not([type])',
+        ),
+      ).filter((el) => isFillableInput(el) && el.value.trim().length > 0);
+
+      const preceding = candidates.filter((el) =>
+        Boolean(
+          el.compareDocumentPosition(passwordInput) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+        ),
+      );
+      const usernameInput =
+        preceding.findLast(isLoginField) ??
+        preceding[preceding.length - 1] ??
+        candidates[0] ??
+        null;
+
+      const host = window.location.hostname.toLowerCase().replace(/^www\./, "");
+      if (!host) return;
+
+      const identifier = usernameInput?.value.trim() ?? "";
+      const password = passwordInput.value;
+
+      try {
+        const res = (await browser.runtime.sendMessage({
+          type: "PASSSY_CHECK_SAVE_OR_UPDATE",
+          host,
+          identifier,
+          password,
+        })) as CheckSaveResponse | undefined;
+
+        if (res && res.action !== "none") {
+          saveBanner.show(res);
+        }
+      } catch {
+        // Ignore background errors
+      }
+    };
+
     document.addEventListener("focusin", onFocusIn, true);
     document.addEventListener("input", onInput, true);
+    document.addEventListener("submit", onSubmit, true);
     document.addEventListener("pointerdown", onPointerDown, true);
     document.addEventListener("keydown", onKeyDown, true);
     window.addEventListener("scroll", onReposition, true);
@@ -326,11 +424,13 @@ export default defineContentScript({
     ctx.onInvalidated(() => {
       document.removeEventListener("focusin", onFocusIn, true);
       document.removeEventListener("input", onInput, true);
+      document.removeEventListener("submit", onSubmit, true);
       document.removeEventListener("pointerdown", onPointerDown, true);
       document.removeEventListener("keydown", onKeyDown, true);
       window.removeEventListener("scroll", onReposition, true);
       window.removeEventListener("resize", onReposition);
       ui.destroy();
+      saveBanner.destroy();
     });
   },
 });
