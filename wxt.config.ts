@@ -7,10 +7,16 @@ export default defineConfig({
 
   manifest: {
     name: "Passsy",
-    version: "0.10.0",
+    version: "0.11.0",
     description:
       "Fast, secure password manager and one-click autofill for Passsy.",
     permissions: ["storage", "activeTab", "scripting"],
+    web_accessible_resources: [
+      {
+        resources: ["icon/*.png"],
+        matches: ["http://*/*", "https://*/*"],
+      },
+    ],
     host_permissions: [
       "http://localhost:3001/*",
       "https://passsy.vercel.app/*",
