@@ -7,7 +7,7 @@ export default defineConfig({
 
   manifest: {
     name: "Passsy",
-    version: "0.10.0",
+    version: "0.11.0",
     description:
       "Fast, secure password manager and one-click autofill for Passsy.",
     permissions: ["storage", "activeTab", "scripting"],
