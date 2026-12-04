@@ -56,14 +56,6 @@ export function matchesHost(
   if (!site) return false;
 
   if (site === cleanHost) return true;
-  if (cleanHost.endsWith(`.${site}`) || site.endsWith(`.${cleanHost}`)) {
-    return true;
-  }
-
-  // Sibling subdomains (e.g. accounts.google.com <-> myaccount.google.com)
-  if (site.includes(".") && getRootDomain(site) === getRootDomain(cleanHost)) {
-    return true;
-  }
 
   // Short site names without dots (e.g. "github") match domain labels (excluding TLD)
   if (!site.includes(".")) {
@@ -72,5 +64,10 @@ export function matchesHost(
     return nonTldLabels.includes(site);
   }
 
-  return false;
+  if (cleanHost.endsWith(`.${site}`) || site.endsWith(`.${cleanHost}`)) {
+    return true;
+  }
+
+  // Sibling subdomains (e.g. accounts.google.com <-> myaccount.google.com)
+  return getRootDomain(site) === getRootDomain(cleanHost);
 }
