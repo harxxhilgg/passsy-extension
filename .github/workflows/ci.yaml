@@ -56,10 +56,20 @@ jobs:
         continue-on-error: true
         run: bun run lint
 
+      - name: Unit Tests
+        id: test
+        continue-on-error: true
+        run: bun run test
+
       - name: WXT Production Build
         id: build
         continue-on-error: true
         run: bun run build
+
+      - name: WXT Firefox Production Build
+        id: build_firefox
+        continue-on-error: true
+        run: bun run build:firefox
 
       - name: Post Quality Report
         if: always() && github.event_name == 'pull_request'
@@ -68,14 +78,18 @@ jobs:
           FORMAT: ${{ steps.format.outcome }}
           TYPECHECK: ${{ steps.typecheck.outcome }}
           LINT: ${{ steps.lint.outcome }}
+          TEST: ${{ steps.test.outcome }}
           BUILD: ${{ steps.build.outcome }}
+          BUILD_FIREFOX: ${{ steps.build_firefox.outcome }}
         with:
           script: |
             const checks = [
               ["Prettier Format Check", process.env.FORMAT],
               ["TypeScript Typecheck", process.env.TYPECHECK],
               ["ESLint", process.env.LINT],
-              ["WXT Production Build", process.env.BUILD]
+              ["Unit Tests", process.env.TEST],
+              ["WXT Production Build", process.env.BUILD],
+              ["WXT Firefox Production Build", process.env.BUILD_FIREFOX]
             ];
 
             const allPassed = checks.every(
