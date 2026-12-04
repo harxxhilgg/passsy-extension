@@ -56,7 +56,10 @@ export function matchesHost(
   if (!site) return false;
 
   if (site === cleanHost) return true;
-  if (cleanHost.endsWith(`.${site}`) || site.endsWith(`.${cleanHost}`)) {
+  if (
+    site.includes(".") &&
+    (cleanHost.endsWith(`.${site}`) || site.endsWith(`.${cleanHost}`))
+  ) {
     return true;
   }
 
